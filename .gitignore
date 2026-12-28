@@ -1,7 +1,8 @@
 .build/
 dist/
 .DS_Store
-.swiftpm/xcode/package.xcworkspace/xcuserdata/
+**/.swiftpm/xcode/package.xcworkspace/
+**/.swiftpm/xcode/xcuserdata/
 *.xcuserstate
 .env
 .env.*

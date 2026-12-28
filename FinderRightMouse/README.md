@@ -32,4 +32,4 @@ bash FinderRightMouse/scripts/build-app.sh
 
 当前本机版将设置、常用目录、操作请求与隐藏恢复记录保存在 `~/Library/Application Support/FinderRightMouse/`。Finder 扩展启用了 App Sandbox，并通过仅覆盖该目录的本机临时文件访问权限共享数据。后续分发版应改用 App Group `group.com.newb.FinderRightMouse` 和正式开发者签名。恢复命令只处理本工具成功隐藏的项目；移动到其他目录或被替换的项目不会按旧路径恢复。新建文件不会覆盖同名文件。
 
-设计与实施计划分别见 [设计规格](../docs/superpowers/specs/2026-12-14-finder-right-click-design.md)和[实施计划](../docs/superpowers/plans/2026-12-14-finder-right-click.md)。
+设计与实施计划分别见 [设计规格](docs/superpowers/specs/2026-12-14-finder-right-click-design.md)和[实施计划](docs/superpowers/plans/2026-12-14-finder-right-click.md)。
