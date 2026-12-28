@@ -91,14 +91,15 @@ journalctl --user -u salesintel.service -n 50 --no-pager
 执行[编辑技能](../skills/salesintel-editor/SKILL.md)的官网分支。台账另记 Odoo 记录 ID、版本和状态。Technology 是共享栏目，新增站点时须重新核对范围。后台预览图片、来源链接和移动端后再决定上线。草稿不计入公众号反馈。
 
 ## 官网三语
-默认英文，中文和日文是同一篇的翻译，不单独建稿。先审核三语包。通用 Odoo MCP 不支持指定语言；可由编辑在后台切换语言录入，或将可信的完整返回 JSON 放到 Odoo 主机，用 Odoo shell 导入（替换路径、数据库与草稿编号）：
+按[博客封面与正文图片检查](../skills/salesintel-editor/references/odoo-cover.md)分别验收原生封面和正文图片，核对移动端与桌面端列表及详情首屏。
 
-    POST_ID=123 TRANSLATIONS_JSON=/secure/article.json odoo shell -d DATABASE < scripts/odoo_translations.py
+### BambooFlow 官网翻译与发布
+同一篇 blog.post 以 en_US 为原文，zh_CN、ja_JP 为译文。只通过 odoo_bambooflow MCP 更新翻译，先审核三语包并核对记录 ID。
 
-仅适用当前站点的未发布英文草稿。出现已有译文冲突时人工比对，不强制覆盖。导入后逐语言预览标题、正文、图片和链接，尤其检查 HTML 翻译分段，草稿模式下三语通过前不发布。
-
-### BambooFlow 发布模式
-Odoo 主机执行导入时配置 BAMBOOFLOW_PUBLISH_MODE=draft（默认）或 direct（直接发布）。仅由主机配置决定，不能由文章或工具输入决定。direct 模式下英中日同一记录标题和正文文本回读一致、正文互异且无风险提示后，导入脚本在同一事务发布；异常回滚。此时无需另行人工发布。仅生成 MCP 参数不会触发导入。以 Odoo 回读 is_published 为准，超时先查状态。微信流程不变。
+1. 分别对 name、content 调用 ai_tool_get_field_translations，传 model_name=blog.post、record_id、field_name 和 langs=["zh_CN","ja_JP"]。保存 translations 与 context。空词条值可能表示与英文相同，结合原文核对。
+2. 按审定稿比对，写前复查原文及旧译文，发生并发变化时重新核对。调用 ai_tool_update_field_translations，传同一模型、ID、字段名、source_lang=en_US 及 translations 数组。一次仅处理一个字段，可合并两种语言，只发有变化的非空行；无差异跳过。
+3. translation_show_source=false 的标题行用 {lang,value}；为 true 的正文行用 {lang,source,value}，source 逐字复制英语词条，保留内联标签、链接及图片。禁止整篇 HTML 替换词条。
+4. 每次写后用读取工具复查各语言和英文源，核对标题、正文、链接和图片。多次调用不保证原子性，失败或超时先回读并报告已完成和待处理项，只补缺失差异。工具不可用时保留待同步稿。翻译不改变发布状态，新稿默认未发布，仅在明确要求发布且验证通过后另行发布并回读 is_published。
 
 ## 微信图片核验（0.3.1）
 公众号品牌统一署名「竹流科技 BambooFlow Tech」（中文名：竹流科技，英文名：BambooFlow Tech）。栏目署名、文末品牌介绍及封面文字署名均使用该名称，正文、文末及封面的官网地址统一使用 https://www.bambooflow.tech/zh_CN。

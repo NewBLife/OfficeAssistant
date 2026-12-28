@@ -85,5 +85,10 @@ sequenceDiagram
 
 官网默认使用 odoo_multilingual：Agent 提供 en_US、zh_CN、ja_JP 三组 {title, markdown}，仅创建一份英文底稿，中日译文按运营手册另行导入。article_export(odoo) 仅用于单语导出。
 
-### BambooFlow 发布模式
-Odoo 主机执行导入时配置 BAMBOOFLOW_PUBLISH_MODE=draft（默认）或 direct（直接发布）。仅由主机配置决定，不能由文章或工具输入决定。direct 模式下英中日同一记录标题和正文文本回读一致、正文互异且无风险提示后，导入脚本在同一事务发布；异常回滚。此时无需另行人工发布。仅生成 MCP 参数不会触发导入。以 Odoo 回读 is_published 为准，超时先查状态。微信流程不变。
+### BambooFlow 官网翻译与发布
+同一篇 blog.post 以 en_US 为原文，zh_CN、ja_JP 为译文。只通过 odoo_bambooflow MCP 更新翻译，先审核三语包并核对记录 ID。
+
+1. 分别对 name、content 调用 ai_tool_get_field_translations，传 model_name=blog.post、record_id、field_name 和 langs=["zh_CN","ja_JP"]。保存 translations 与 context。空词条值可能表示与英文相同，结合原文核对。
+2. 按审定稿比对，写前复查原文及旧译文，发生并发变化时重新核对。调用 ai_tool_update_field_translations，传同一模型、ID、字段名、source_lang=en_US 及 translations 数组。一次仅处理一个字段，可合并两种语言，只发有变化的非空行；无差异跳过。
+3. translation_show_source=false 的标题行用 {lang,value}；为 true 的正文行用 {lang,source,value}，source 逐字复制英语词条，保留内联标签、链接及图片。禁止整篇 HTML 替换词条。
+4. 每次写后用读取工具复查各语言和英文源，核对标题、正文、链接和图片。多次调用不保证原子性，失败或超时先回读并报告已完成和待处理项，只补缺失差异。工具不可用时保留待同步稿。翻译不改变发布状态，新稿默认未发布，仅在明确要求发布且验证通过后另行发布并回读 is_published。
