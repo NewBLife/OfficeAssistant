@@ -1,0 +1,15 @@
+[Unit]
+Description=SalesIntel MCP
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/salesintel-wechat
+ExecStart=%h/salesintel-wechat/run.sh --http
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target
