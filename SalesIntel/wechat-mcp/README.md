@@ -85,6 +85,8 @@ article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，
 Odoo 主机执行导入时配置 BAMBOOFLOW_PUBLISH_MODE=draft（默认）或 direct（直接发布）。仅由主机配置决定，不能由文章或工具输入决定。direct 模式下英中日同一记录标题和正文文本回读一致、正文互异且无风险提示后，导入脚本在同一事务发布；异常回滚。此时无需另行人工发布。仅生成 MCP 参数不会触发导入。以 Odoo 回读 is_published 为准，超时先查状态。微信流程不变。
 
 ## 微信图片核验（0.3.1）
-海外 Odoo 案件封面须使用 bambooflow.tech 官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「海外 Odoo 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
+公众号品牌统一署名「竹流科技 BambooFlow Tech」（中文名：竹流科技，英文名：BambooFlow Tech）。栏目署名、文末品牌介绍及封面文字署名均使用该名称，正文、文末及封面的官网地址统一使用 https://www.bambooflow.tech/zh_CN。
+
+海外 Odoo 案件封面须使用竹流科技官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「海外 Odoo 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
 
 不得默认复用上次、演示或测试素材。依据本篇主题生成或选用有权使用的正式封面，展示实际图片核对，调用 image_upload（purpose=cover）取得本篇 media_id。逐张确认正文图片并以 purpose=body 上传替换。无可用图片时仅预览，不能用测试图补位。draft_create 必须同时传 reviewed=true 和 images_reviewed=true；后者是调用者核验声明，服务无法从微信 ID 判断图片内容。旧草稿不会自动更新。

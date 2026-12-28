@@ -7,3 +7,7 @@ dist/
 .env
 .env.*
 !.env.example
+
+# SalesIntel page snapshots and release archives
+/SalesIntel/*.html
+/SalesIntel/*.tar.gz
