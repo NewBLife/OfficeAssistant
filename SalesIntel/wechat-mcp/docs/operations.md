@@ -91,6 +91,9 @@ journalctl --user -u salesintel.service -n 50 --no-pager
 执行[编辑技能](../skills/salesintel-editor/SKILL.md)的官网分支。台账另记 Odoo 记录 ID、版本和状态。Technology 是共享栏目，新增站点时须重新核对范围。后台预览图片、来源链接和移动端后再决定上线。草稿不计入公众号反馈。
 
 ## 官网三语
+
+官网与公众号共用审定稿的 Markdown 结构与同一 theme（默认 bamboo）。海外 Odoo 案件同步沿用公众号模板，保留章节顺序、案件速览、预算引用块、标题层级、列表编号、表格、分隔线、品牌署名和文末编号参考资料。三语逐段对齐，不另写成简版。仅替换平台专属互动语和图片地址，原生封面不重复插入正文。官网文末链接可点击。发布前对照公众号预览检查桌面及手机排版。
+
 按[博客封面与正文图片检查](../skills/salesintel-editor/references/odoo-cover.md)分别验收原生封面和正文图片，核对移动端与桌面端列表及详情首屏。
 
 ### BambooFlow 官网翻译与发布

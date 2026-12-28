@@ -185,7 +185,19 @@ test('WeChat loose lists use explicit consecutive numbers without empty markers'
   const {content}=preview({title:'调课',markdown});
   assert.doesNotMatch(content,/<(?:ol|li|ul)\b|>\s+</);
   assert.deepEqual(content.match(/\d+\. (?=<strong)/g),['1. ','2. ','3. ']);
-  assert.match(preview({markdown,platform:'odoo',title:'调课'}).content,/<ol>/);
+  assert.equal(preview({markdown,platform:'odoo',title:'调课'}).content,content);
   assert.match(preview({markdown:'4. 四\n   - 子项\n5. 五',title:'调课'}).content,/4\. 四.*• 子项.*5\. 五/);
   assert.ok(preview({markdown:'![测试图](https://mmbiz.qpic.cn/a)',title:'调课'}).errors.length);
+});
+
+test('Odoo and WeChat share article layout with clickable website references',()=>{
+  const markdown='## 案件\n\n> **预算**\n\n- [来源](https://example.org/a)\n- [同源](https://example.org/a)\n\n|项目|金额|\n|---|---|\n|ERP|100|\n\n---';
+  for (const theme of ['bamboo','journal','tech']) {
+    const web=preview({markdown,theme,platform:'odoo'}).content;
+    assert.equal(web.replace(/<a [^>]+>|<\/a>/g,''),preview({markdown,theme}).content);
+    assert.equal(web.match(/href=/g).length,1);
+    assert.match(web,/来源\[1\].*同源\[1\]/);
+  }
+  for (const [lang,label] of [['en_US','References'],['ja_JP','参考文献']])
+    assert.ok(preview({markdown,platform:'odoo',lang}).content.includes(label));
 });

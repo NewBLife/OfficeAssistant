@@ -10,7 +10,7 @@ export function registerRender(tool) {
   },args=>{
     const versions={},errors=[],warnings=[];
     for (const code of ['en_US','zh_CN','ja_JP']) {
-      const result=preview({...args[code],theme:args.theme,platform:'odoo'});
+      const result=preview({...args[code],theme:args.theme,platform:'odoo',lang:code});
       versions[code]={name:result.title,content:result.content};
       errors.push(...result.errors.map(msg=>code+': '+msg));
       warnings.push(...result.warnings.map(msg=>code+': '+msg));

@@ -43,7 +43,7 @@
 
 ## Markdown 多平台
 article_export 参数示例：{"title":"海外项目","markdown":"## 需求分析\n\n[来源](https://example.org)","platform":"wechat","theme":"journal"}。
-主题 bamboo（竹青）、journal（暖色衬线）、tech（科技蓝）也用于 article_preview 和 draft_create。支持表格、列表、代码块、引用、强调、图片和标题。微信和头条链接转文末编号，知乎保留链接，CSDN 输出原始 Markdown 而非净化 HTML。返回 body 及风险提示；仅微信支持实际上传草稿。其他平台仅提供适配稿，粘贴后需在对应编辑器预览。无外部 CSS 和脚本。
+主题 bamboo（竹青）、journal（暖色衬线）、tech（科技蓝）也用于 article_preview 和 draft_create。支持表格、列表、代码块、引用、强调、图片和标题。官网正文与公众号共用列表、样式和编号引用排版。微信、官网和头条链接转文末编号，官网文末链接可点击，知乎保留链接，CSDN 输出原始 Markdown 而非净化 HTML。返回 body 及风险提示；仅微信支持实际上传草稿。其他平台仅提供适配稿，粘贴后需在对应编辑器预览。无外部 CSS 和脚本。
 
 ## 可选 SSH 客户端示例（JSON）
 替换主机别名和绝对路径。事先核对主机指纹，配置密钥登录。不要启用伪终端，远程 shell 不要向 stdout 打印欢迎语。

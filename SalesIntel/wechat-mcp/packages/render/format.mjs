@@ -26,12 +26,13 @@ function styles({accent,tint,heading}) {
   };
 }
 
-export function render(markdown, platform='wechat', theme='bamboo') {
+export function render(markdown, platform='wechat', theme='bamboo', lang='zh_CN') {
   const warnings = [];
   const errors = [];
   const refs = [];
   const tokens = parser.parse(markdown, {});
-  const footnotes = platform === 'wechat' || platform === 'toutiao';
+  const sharedLayout = platform === 'wechat' || platform === 'odoo';
+  const footnotes = sharedLayout || platform === 'toutiao';
   for (const block of tokens) {
     let ref = 0;
     for (const token of block.children || []) {
@@ -61,10 +62,16 @@ export function render(markdown, platform='wechat', theme='bamboo') {
     }
   }
   const wechat = platform==='wechat';
-  let html = parser.renderer.render(wechat ? flattenLists(tokens) : tokens, parser.options, {});
-  if (wechat) html=html.replace(/>\n+</g,'><');
-  if (refs.length) html += '<hr><h3>参考资料</h3>'+refs.map((url,i)=>
-    '<p>['+(i+1)+'] '+parser.utils.escapeHtml(url)+'</p>').join('');
+  let html = parser.renderer.render(sharedLayout ? flattenLists(tokens) : tokens, parser.options, {});
+  if (sharedLayout) html=html.replace(/>\n+</g,'><');
+  if (refs.length) {
+    const heading = lang === 'en_US' ? 'References' : lang === 'ja_JP' ? '参考文献' : '参考资料';
+    html += '<hr><h3>'+heading+'</h3>'+refs.map((url,i)=>{
+      const escaped = parser.utils.escapeHtml(url);
+      const link = platform === 'odoo' ? '<a href="'+escaped+'">'+escaped+'</a>' : escaped;
+      return '<p>['+(i+1)+'] '+link+'</p>';
+    }).join('');
+  }
   const css = styles(themes[theme]);
   const content = sanitize(html, {
     allowedTags:tags, allowedAttributes:{img:['src','alt'],a:['href'],ol:['start']},
