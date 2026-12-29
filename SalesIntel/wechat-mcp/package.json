@@ -8,11 +8,14 @@
   },
   "scripts": {
     "start": "node server.mjs",
-    "test": "node --test test.mjs"
+    "test": "node --test test.mjs test/mail/*.test.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
+    "imapflow": "^2.15.3",
+    "mailparser": "^3.15.17",
     "markdown-it": "^14.4.1",
+    "nodemailer": "^11.4.1",
     "sanitize-html": "^2.19.0",
     "zod": "^3.25.76"
   }

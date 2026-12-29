@@ -1,8 +1,8 @@
 # SalesIntel 0.3.1｜系统架构图
 
-[部署入口](../README.md) · [运营手册](operations.md)
+[部署入口](../README.md) · [运营手册](operations.md) · [邮件规格](superpowers/specs/2026-12-29-email-design.md) · [邮件实施计划](superpowers/plans/2026-12-29-email-integration.md)
 
-**一个 MCP 服务，四个业务模块，创作留在 Codex。** 实线表示当前调用或数据流，虚线表示可选触发或人工交接。推荐部署时，微信只看到 Ubuntu 的网络出口；本地直接启动服务则没有这个效果。
+**一个 MCP 服务，四个原有业务模块和一个可选邮件模块。** 创作留在 Codex。实线表示当前调用或数据流，虚线表示可选触发或人工交接。推荐部署时，微信只看到 Ubuntu 的网络出口；本地直接启动服务则没有这个效果。
 
 ```mermaid
 flowchart TB
@@ -18,6 +18,8 @@ flowchart TB
     gateway --> render["排版与检查 · render"]
     gateway --> publish["素材与草稿 · publish"]
     gateway --> analytics["反馈与策略 · analytics"]
+    gateway --> mail["邮件模块 · 可选配置"]
+    mail -->|记录发送状态和关联 ID| ledger[("服务端邮件台账 · 按账号隔离")]
     publish -->|再次检查稿件| render
     analytics -->|追加快照| state[("state/feedback.jsonl")]
     state -->|同周期样本| strategy["按目标计算推荐词"]
@@ -30,6 +32,8 @@ flowchart TB
   agent -.-> stdio
   collect --> freelancer["Freelancer 公开项目"]
   collect --> upwork["Upwork GraphQL · 可选 OAuth"]
+  mail -->|只读采集、回复与退信| inbox["业务邮箱 · IMAP 或 POP3"]
+  mail -->|逐人投递| smtp["SMTP 服务"]
   wx --> api["微信公众平台 API"]
   api --> draft["公众号草稿箱"]
   draft -.-> owner
@@ -77,8 +81,30 @@ sequenceDiagram
 | 排版 | [render](../packages/render/index.mjs) | 预览、风险提示、多平台导出；不代表平台审核通过 |
 | 微信写入 | [publish](../packages/publish/index.mjs)、[微信适配器](../adapters/platforms/wechat.mjs) | 图片和草稿留在微信，不提供群发工具 |
 | 复盘 | [analytics](../packages/analytics/index.mjs)、[策略](../packages/analytics/strategy.mjs) | 服务端明文快照，按请求重算；不是模型训练 |
+| 邮件（可选） | [邮件工具](../packages/mail/index.mjs) | 邮箱候选独立返回，邮件反馈不进入公众号快照；未配置不影响现有工具 |
 
 **尚未实现：** Facebook 案源、跨平台自动发布、短视频上传、多租户隔离及任务队列。头条、知乎、CSDN 和海外平台目前只导出文稿。未来开放 SaaS 前，应先按租户隔离凭据和数据，再将长耗时采集、视频处理与发布重试拆成独立任务。
+
+## 邮件采集、分发和反馈
+
+```mermaid
+flowchart LR
+  inbox["业务收件箱"] --> read["IMAP 只读 / POP3 有限扫描"]
+  read --> classify["按邮件标识区分候选、回复和退信"]
+  classify -->|普通来信| collect["mail_collect · 候选和来源标识"]
+  collect --> agent["Codex · 与公开来源一起选题"]
+  agent -->|审定稿和明确收件人| preview["mail_preview · 不发信"]
+  preview -->|显式发信调用| send["mail_send · 逐人投递"]
+  send -->|先预留，后更新结果| ledger[("邮件发送台账")]
+  send --> smtp["SMTP 服务"] --> recipient["指定媒体联系人"]
+  recipient -.->|回复| inbox
+  smtp -.->|退信| inbox
+  classify -->|回复及退信| feedback["mail_feedback · 分发反馈"]
+  ledger -->|Message-ID → 文章、批次、收件人| feedback
+  feedback -->|接受、回复、退信分别报告| agent
+```
+
+邮件工具复用现有 MCP 入口；可在服务端配置多个邮箱账号及各自的用户名和密码，每个账号可独立启用收信和发信。MCP 通过账号别名选择邮箱，不接收或返回密码；邮件来源 ID、发送批次和反馈归因按账号隔离。SMTP 接受不等于送达；投递结果不明时，先核对，不自动重发。邮件台账不保存原始正文或邮箱凭据。
 
 ## 官网分发分支
 同一份审定 Markdown → SalesIntel odoo_multilingual → Codex 查重 → odoo_bambooflow MCP → blog.post 未发布草稿 → 回读核对。两个 MCP 独立授权，单侧失败只补失败侧。

@@ -4,10 +4,6 @@
 
 [系统架构图](docs/architecture.md) · [运营手册](docs/operations.md)（首次验收、每日选题、群发、反馈与恢复）
 
-## 从 0.2.1 升级
-
-仍为单用户、单服务，保留原来的 9 个工具及 SSH / HTTP 入口。停服后备份旧目录，解包到空目录，迁移旧 .env 和 state/ 后执行安装，复用服务路径。旧快照可读；无 published_on 不参与同周期比较。采集需要 curl。MCP 自报名称变为 salesintel，客户端配置名不必修改。
-
 ## 公众号运营
 
 将 skills/salesintel-editor 目录放到运行 Agent 的本地项目 .agents/skills/ 下，或直接让 Agent 阅读该目录的 SKILL.md。示例指令：“按第 7 天留言反馈选题，抓取 5 个项目，写一篇公众号稿并预览，先不上传”。可用 examples/40885615.md 测试，标题为“计划铺设 50 到 100 台售货机之前，为什么客户要求一次只做一件事？”（以正文计划 50–100 台为准）。
@@ -15,31 +11,12 @@
 - collect_search：默认读反馈后查询 Freelancer，配置 Upwork 后同时搜索两个来源，按项目 ID 去重并按主题匹配度排序。queries 手动覆盖，exclude_ids 跳过已写项目，limit 1–20。仅本次查询去重，不保存原始项目。外部摘要可能截断，须回看来源。暂未接入 Facebook。
 - analytics_recommend：默认 days=7、goal=comments。feedback_record 例：{"article_id":"demo","topic":"odoo","published_on":"2026-12-01","as_of":"2026-12-08","comments":2,"reads":130}。使用平台自然日；days 可选 1、7、30。按每个主题每篇文章对应日的最后一条完整快照求目标均值，不把缺值当零。至少两个主题各有两篇有效文章且领先者唯一时，追加一个关键词；下轮自动重算，不改写代码或基础词。主题见技能说明。仅比较数量，不推断因果。
 
-## Ubuntu 部署
-用普通用户在独立目录运行，安装需要 npm 网络。不要把服务器凭据放进客户端配置。
+## Ubuntu 部署与更新
 
-    mkdir -p ~/salesintel-wechat
-    tar -xzf salesintel-0.3.1.tar.gz -C ~/salesintel-wechat
-    cd ~/salesintel-wechat
-    sh install.sh
-    nano .env
+- [部署手册](docs/deployment.md)：首次安装、邮箱配置、反代和验收。
+- [更新手册](docs/update.md)：现网升级、旧用户级实例迁移、回滚。
 
-在 .env 填入公众号 AppID 和 AppSecret，仅为服务器出口 IP 配置微信白名单。没有凭据也能预览和记录反馈。重新连接 MCP 后配置生效。保留 .env 和 state/ 用于升级；不要将它们分享或提交。非交互 SSH 会话也需能找到 node，可先执行 ssh YOUR_HOST node -v。
-
-## Codex 通过 HTTPS 连接（推荐）
-
-1. 在服务器生成高强度随机令牌（openssl rand -hex 32），填入 .env 的 MCP_BEARER_TOKEN。升级时手动补上该键，安装器不会覆盖已有配置。与微信密钥分开，持有令牌即可调用本服务全部工具，按单用户设计。
-2. 在安装目录执行 ./run.sh --http 可前台试运行。仅监听 127.0.0.1:8787/mcp，默认拒绝带 Origin 的浏览器调用；不提供浏览器页面。常驻运行时先退出前台进程，再按下面命令安装用户服务，确保 systemd 的 PATH 中可找到 Node 22+：
-
-       mkdir -p ~/.config/systemd/user
-       cp salesintel.service ~/.config/systemd/user/
-       systemctl --user daemon-reload
-       systemctl --user enable --now salesintel.service
-
-   若需注销后仍运行，由管理员为该用户启用 linger。更换密钥后执行 systemctl --user restart salesintel.service。
-3. 域名解析到服务器，替换 Caddyfile.example 中的域名并将站点段合并到已有 Caddy 配置，校验后重载。外部只使用 HTTPS，不直接公开 8787。若用已有反向代理，保持 /mcp 路径与 Authorization 请求头，允许 16 MiB 请求，超时至少 75 秒。不要记录授权头、正文或令牌。
-4. 在本机把相同令牌通过密钥管理器注入启动 Codex 的环境变量 SALESINTEL_MCP_TOKEN。将 codex.example.toml 的配置段合并到 ~/.codex/config.toml，替换域名，重启客户端。不要把实际令牌写入 TOML。让 Agent 列出工具并调用 article_preview 验证。参考 https://developers.openai.com/codex/mcp/ 。
-5. 排查：未带认证 POST /mcp 应返回 401，带有效认证 GET 返回 405 属正常（无状态模式仅 POST）。更换端口需同步改反代。
+推荐使用 Ubuntu 系统级服务：`sudo service salesintel status` 查看状态，`sudo service salesintel restart` 重启。SSH/stdio 仍可按需使用。
 
 ## Markdown 多平台
 article_export 参数示例：{"title":"海外项目","markdown":"## 需求分析\n\n[来源](https://example.org)","platform":"wechat","theme":"journal"}。
@@ -95,3 +72,13 @@ article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，
 海外 Odoo 案件封面须使用竹流科技官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「海外 Odoo 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
 
 不得默认复用上次、演示或测试素材。依据本篇主题生成或选用有权使用的正式封面，展示实际图片核对，调用 image_upload（purpose=cover）取得本篇 media_id。逐张确认正文图片并以 purpose=body 上传替换。无可用图片时仅预览，不能用测试图补位。draft_create 必须同时传 reviewed=true 和 images_reviewed=true；后者是调用者核验声明，服务无法从微信 ID 判断图片内容。旧草稿不会自动更新。
+
+## 邮件：信息采集、分发与反馈
+
+可选邮件模块复用现有 MCP 连接。按 [.env.example](.env.example) 在服务器配置
+`MAIL_ACCOUNTS=editor,research` 和对应的 `MAIL_EDITOR_*`、`MAIL_RESEARCH_*`。
+每个账号的 IMAP/POP3 收信与 SMTP 发信独立配置；一侧配置完整就只启用该侧，缺失或无效的一侧不启用。所有账号都未配置某项能力时，MCP 不注册对应工具。首版用邮箱密码或服务商提供的 SMTP/IMAP/POP3 应用密码，不提供 OAuth 流程。密码仅保存在服务器上，不写入 MCP 客户端配置。启用后，当前 MCP 令牌持有者也可使用已启用的邮件能力。
+
+- `mail_collect` 筛选来信并返回候选，`mail_read` 按 ID 读取正文。读取不改已读状态或删除邮件。搜索范围至多为所选收件箱最近 100 封，并受读取大小限制；部分结果以 `truncated` 指示。
+- `mail_preview` 仅本地排版；`mail_send` 按指定收件人逐封投递；`mail_feedback` 查询可归因的回复、延迟和退信。各工具按需传 `account_id`（例如 `editor`）；仅有一个适用账号时可省略。
+- 邮件与公众号指标分开。SMTP 接受不是已送达。确认发送结果、重试和备份见[运营手册](docs/operations.md#邮件分发与反馈)。

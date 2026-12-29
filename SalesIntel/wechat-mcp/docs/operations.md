@@ -78,11 +78,11 @@
 | 令牌泄露 | 停服，轮换受影响凭据，同步客户端后重启，核对近期草稿与反馈 |
 
 ```sh
-systemctl --user status salesintel.service
-journalctl --user -u salesintel.service -n 50 --no-pager
+sudo service salesintel status
+sudo journalctl -u salesintel.service -n 50 --no-pager
 ```
 
-**升级与回退：** 暂停已配置的调度，停止用户服务，备份整个旧目录，限制备份访问。将新包解到空目录，迁移 .env 和 state/，运行安装测试，检查服务路径后启动。验证预览和 feedback_recent；失败则停服，保留新增反馈，恢复旧目录及服务路径再启动。不要提交密钥、原始留言、日志或明文反馈。
+**升级与回退：** 按[更新手册](update.md)暂存测试、停服迁移配置和状态、切换并验收。失败时保留新状态再恢复旧部署，不用旧邮件台账补发。
 
 ## Upwork 验收
 按[接入说明](../README.md#upwork-案源可选)配置后，先单独搜索 Upwork，再省略 sources 验证双源。核实链接和公开性；台账保留完整 upwork: 编号。若仅 Freelancer 有结果，检查 failed、令牌有效期、租户和搜索权限。
@@ -110,3 +110,10 @@ journalctl --user -u salesintel.service -n 50 --no-pager
 海外 Odoo 案件封面须使用竹流科技官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「海外 Odoo 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
 
 不得默认复用上次、演示或测试素材。依据本篇主题生成或选用有权使用的正式封面，展示实际图片核对，调用 image_upload（purpose=cover）取得本篇 media_id。逐张确认正文图片并以 purpose=body 上传替换。无可用图片时仅预览，不能用测试图补位。draft_create 必须同时传 reviewed=true 和 images_reviewed=true；后者是调用者核验声明，服务无法从微信 ID 判断图片内容。旧草稿不会自动更新。
+
+## 邮件分发与反馈
+
+1. 按部署示例在服务器配置邮箱别名与各自的连接资料。限制配置文件访问权限（例如 `chmod 600 .env`），重启 HTTP 服务或重连 stdio。启用发信及台账回读需 Node.js 22.13+；推荐使用受维护的较新版本。连接错误时检查服务端域名、端口、应用密码与权限，不在客户端传登录凭据。
+2. 先用 `mail_preview` 核对正文、主题、账号与收件人；实际发送用 `mail_send`，并传稳定的 `article_id`、`batch_id`。同稿同名单的续跑用相同批次 ID；如果工具返回已接受或结果不明，不另建批次来补发。结果不明先查邮件服务端投递日志。
+3. 用同一账号的 `mail_feedback` 查回复和退信；用 `mail_collect` 查普通来信。没有可靠原件标识的退信单独判断。POP3 按可见邮件的近期序号取候选并用邮件头时间过滤，不视为完整归档搜索。
+4. 将 `state/mail.sqlite` 与其他状态一同备份。备份前停掉 HTTP 服务及任何 SSH MCP 实例，避免复制过程中写入。升级时迁移原台账；丢失台账会使历史批次无法可靠判重或归因。
