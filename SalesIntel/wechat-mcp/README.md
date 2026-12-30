@@ -1,14 +1,14 @@
-# SalesIntel MCP 0.3.1 · 个人订阅号 MVP
+# SalesIntel MCP 0.4.0 · 个人订阅号 MVP
 
-独立实现，使用 Node.js 22+、npm、官方 MCP SDK、Zod、Markdown-it 和 sanitize-html。不依赖文颜或其他公众号 MCP。专用于个人订阅号的排版、草稿、反馈，不会群发。推荐 HTTPS + Bearer 认证；也可按需用 SSH 启动 stdio。服务器需有稳定公网出口且能访问 api.weixin.qq.com；固定入站 IP 不等于固定出口。
+独立实现，使用 Node.js 22.13+、npm、官方 MCP SDK、Zod、Markdown-it 和 sanitize-html。不依赖文颜或其他公众号 MCP。专用于个人订阅号的排版、草稿、反馈，不会群发。推荐 HTTPS + Bearer 认证；也可按需用 SSH 启动 stdio。服务器需有稳定公网出口且能访问 api.weixin.qq.com；固定入站 IP 不等于固定出口。
 
 [系统架构图](docs/architecture.md) · [运营手册](docs/operations.md)（首次验收、每日选题、群发、反馈与恢复）
 
 ## 公众号运营
 
-将 skills/salesintel-editor 目录放到运行 Agent 的本地项目 .agents/skills/ 下，或直接让 Agent 阅读该目录的 SKILL.md。示例指令：“按第 7 天留言反馈选题，抓取 5 个项目，写一篇公众号稿并预览，先不上传”。可用 examples/40885615.md 测试，标题为“计划铺设 50 到 100 台售货机之前，为什么客户要求一次只做一件事？”（以正文计划 50–100 台为准）。
+将 skills/salesintel-editor 目录放到运行 Agent 的本地项目 .agents/skills/ 下，或直接让 Agent 阅读该目录的 SKILL.md。示例指令：“按第 7 天新增关注选题，分组分页采集项目，写一篇公众号稿并预览，先不上传”。可用 examples/40885615.md 测试，标题为“计划铺设 50 到 100 台售货机之前，为什么客户要求一次只做一件事？”（以正文计划 50–100 台为准）。
 
-- collect_search：默认读反馈后查询 Freelancer，配置 Upwork 后同时搜索两个来源，按项目 ID 去重并按主题匹配度排序。queries 手动覆盖，exclude_ids 跳过已写项目，limit 1–20。仅本次查询去重，不保存原始项目。外部摘要可能截断，须回看来源。暂未接入 Facebook。
+- collect_search：默认读反馈后查询 Freelancer，Lancers 需显式选择，按项目 ID 去重并按主题匹配度排序。queries 手动覆盖，exclude_ids 跳过已写项目，limit 1–20。仅本次查询去重，不保存原始项目。外部摘要可能截断，须回看来源。暂未接入 Facebook。
 - analytics_recommend：默认 days=7、goal=comments。feedback_record 例：{"article_id":"demo","topic":"odoo","published_on":"2026-12-01","as_of":"2026-12-08","comments":2,"reads":130}。使用平台自然日；days 可选 1、7、30。按每个主题每篇文章对应日的最后一条完整快照求目标均值，不把缺值当零。至少两个主题各有两篇有效文章且领先者唯一时，追加一个关键词；下轮自动重算，不改写代码或基础词。主题见技能说明。仅比较数量，不推断因果。
 
 ## Ubuntu 部署与更新
@@ -46,15 +46,22 @@ npm test 仅执行离线协议与模拟请求测试。40164 检查出口，48001
 ## 海外发布稿（仅导出）
 article_export 的 platform 可选 youtube（title 与 body 简介）、instagram（图文或 Reels 配文）、facebook（主页帖）、x（body 为有序串文数组）。例：{"platform":"x","title":"Odoo UI","markdown":"**Fewer fields** instead of new features."}。保留输入语言，不自动翻译。images 仅为 Markdown 图片引用，不下载或上传。mode=export_only，未接入海外 OAuth、发布或数据接口。请检查文字长度和串文断句。
 
-## Upwork 案源（可选）
-使用 [Upwork GraphQL](https://www.upwork.com/developer/documentation/graphql/api/docs/index.html) 的 marketplaceJobPostingsSearch，需要 Read marketplace Job Postings 权限。将 OAuth 2.0 访问令牌填入服务器 .env 的 UPWORK_ACCESS_TOKEN，按组织配置 UPWORK_TENANT_ID，重启服务。令牌过期需替换，当前不自动续期。不要将令牌传入 Agent 提示词。
-- 仅查 Upwork：collect_search 输入 {"sources":["upwork"],"queries":["odoo"],"limit":5}。每词查询最新一页，最多 20 条，再按主题筛选。
-- 配置令牌后默认双源，省略 queries 使用反馈推荐。仅查原来源传 {"sources":["freelancer"]}。exclude_ids 可混用数字和 "upwork:123"。failed 中 upwork: 前缀表示该来源查询失败。
-- 搜索可见不代表允许转载；只用可公开核实且允许使用的需求，不公开私人信息。每篇公众号文案收录 1–5 个真实案件。预算保留接口显示值，外币另附人民币约值，注明汇率来源和日期。
+## Upwork 官方 MCP
+
+Upwork 和 SalesIntel 是 Codex 的两个独立连接。已添加并授权的客户端无需重复配置。新客户端执行：
+
+~~~sh
+codex mcp add upwork --url https://mcp.upwork.com/mcp
+codex mcp login upwork  # 仅在尚未登录时执行
+~~~
+
+由编辑技能直接调用官方 find_jobs，不向 SalesIntel 发送 Upwork 授权或搜索请求。参见[官方 MCP 采集流程](skills/salesintel-editor/references/collection.md#upwork-官方-mcp)。独立运行 SalesIntel 的客户端不会自动取得官方工具。
+
+- 搜索可见不代表允许转载；只用可公开核实且允许使用的需求，不公开私人信息。每篇公众号文案收录 2–5 个同主题真实案件。预算保留接口显示值，外币另附人民币约值，注明汇率来源和日期。
 
 ## BambooFlow 官网同步
-在运行 Codex 的客户端同时连接 SalesIntel 与 odoo_bambooflow，使用更新后的[编辑技能](skills/salesintel-editor/SKILL.md)。示例：“将已审核的这篇稿同步到微信草稿箱和 BambooFlow 官网 Technology 草稿，分别回读确认，不公开发布。”
-article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，不直接写库。目标为当前实例 Technology（ID 2），由 Agent 查重、调用 Odoo MCP 和回读；不是后台持续同步。无需将 Odoo 密钥复制到微信服务器。
+在运行 Codex 的客户端同时连接 SalesIntel 与 odoo_bambooflow，使用更新后的[编辑技能](skills/salesintel-editor/SKILL.md)。示例：“将已审核的这篇稿同步到微信草稿箱和 BambooFlow 官网 Odoo和AI案件信息 草稿，分别回读确认，不公开发布。”
+article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，不直接写库。目标为当前实例 Odoo和AI案件信息（ID 6），由 Agent 查重、调用 Odoo MCP 和回读；不是后台持续同步。无需将 Odoo 密钥复制到微信服务器。
 
 官网默认使用 odoo_multilingual：Agent 提供 en_US、zh_CN、ja_JP 三组 {title, markdown}，仅创建一份英文底稿，中日译文按运营手册另行导入。article_export(odoo) 仅用于单语导出。
 
@@ -66,10 +73,10 @@ article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，
 3. translation_show_source=false 的标题行用 {lang,value}；为 true 的正文行用 {lang,source,value}，source 逐字复制英语词条，保留内联标签、链接及图片。禁止整篇 HTML 替换词条。
 4. 每次写后用读取工具复查各语言和英文源，核对标题、正文、链接和图片。多次调用不保证原子性，失败或超时先回读并报告已完成和待处理项，只补缺失差异。工具不可用时保留待同步稿。翻译不改变发布状态，新稿默认未发布，仅在明确要求发布且验证通过后另行发布并回读 is_published。
 
-## 微信图片核验（0.3.1）
+## 微信图片核验（0.4.0）
 公众号品牌统一署名「竹流科技 BambooFlow Tech」（中文名：竹流科技，英文名：BambooFlow Tech）。栏目署名、文末品牌介绍及封面文字署名均使用该名称，正文、文末及封面的官网地址统一使用 https://www.bambooflow.tech/zh_CN。
 
-海外 Odoo 案件封面须使用竹流科技官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「海外 Odoo 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
+案件封面须使用竹流科技官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「{地域} {主题} 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
 
 不得默认复用上次、演示或测试素材。依据本篇主题生成或选用有权使用的正式封面，展示实际图片核对，调用 image_upload（purpose=cover）取得本篇 media_id。逐张确认正文图片并以 purpose=body 上传替换。无可用图片时仅预览，不能用测试图补位。draft_create 必须同时传 reviewed=true 和 images_reviewed=true；后者是调用者核验声明，服务无法从微信 ID 判断图片内容。旧草稿不会自动更新。
 
@@ -82,3 +89,11 @@ article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，
 - `mail_collect` 筛选来信并返回候选，`mail_read` 按 ID 读取正文。读取不改已读状态或删除邮件。搜索范围至多为所选收件箱最近 100 封，并受读取大小限制；部分结果以 `truncated` 指示。
 - `mail_preview` 仅本地排版；`mail_send` 按指定收件人逐封投递；`mail_feedback` 查询可归因的回复、延迟和退信。各工具按需传 `account_id`（例如 `editor`）；仅有一个适用账号时可省略。
 - 邮件与公众号指标分开。SMTP 接受不是已送达。确认发送结果、重试和备份见[运营手册](docs/operations.md#邮件分发与反馈)。
+
+### 案件采集与本地台账
+
+见[分组与分页示例](skills/salesintel-editor/references/collection.md)。topic 支持 odoo、odoo_ai、ai；strict_topic=true 要求交付线索，仍需人工核验。未传两项保留旧分类。检查 source_status：empty 是平台空结果，success 且 matched=0 是筛选后无结果。失败不再当作空结果。published_since 按发布时间过滤，未知时间进入 review。逐来源调用，保持参数不变并传回 next_cursor，失败从原窗口重放。
+
+本地运行器使用 [Ledger](packages/collect/ledger.mjs)（Node 22.13+ 的 node:sqlite），独立于只读 MCP，不自动写入生产。以持久路径实例化；window(route) 取得窗口，route 包含 source、region、group、channel。save(route,until,pages,records) 传同一窗口完整分页响应与逐项审核记录，返回 complete；未核验完整不推进水位。select(北京时间日期,内部案件ID数组) 占用唯一选稿日，output(日期,渠道,回读编号字符串) 分别登记 wechat 与 odoo。用毕关闭 db。仅登记已回读的结果，不把超时当作成功。
+
+Lancers 为显式试验来源，使用 {"sources":["lancers"],"queries":["Odoo"],"topic":"odoo","strict_topic":true,"limit":20}。编号为 lancers:数字。仅处理公开结构化详情；202、未知布局或详情失败均不能作为无项目证据。当前不加入默认来源。

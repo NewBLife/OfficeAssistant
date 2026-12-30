@@ -8,7 +8,7 @@ import {registerMail} from './packages/mail/index.mjs';
 import {registerCollect} from './packages/collect/index.mjs';
 
 export function createMcp({request=wechat,state=new URL('./state/',import.meta.url),mailAccounts=mailConfig(process.env),mailAdapters}={}) {
-  const server = new McpServer({name:'salesintel', version:'0.3.1'});
+  const server = new McpServer({name:'salesintel', version:'0.4.0'});
   function tool(name,description,inputSchema,run,write=false) {
     server.registerTool(name,{description,inputSchema,annotations:{readOnlyHint:!write,destructiveHint:false}},async args=>{
       try {

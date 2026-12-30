@@ -11,7 +11,7 @@ node --version
 npm --version
 umask 077
 stage=$(mktemp -d "$HOME/salesintel-stage.XXXXXX")
-tar -xzf "$HOME/salesintel-mail-update.tar.gz" -C "$stage"
+tar -xzf "$HOME/salesintel-0.4.0.tar.gz" -C "$stage"
 (cd "$stage" && sh install.sh)
 ```
 
@@ -19,7 +19,7 @@ tar -xzf "$HOME/salesintel-mail-update.tar.gz" -C "$stage"
 
 ## 2. 编辑服务器配置
 
-执行 `nano "$stage/.env"`。HTTPS 入口需要设置 `MCP_BEARER_TOKEN`，可用 `openssl rand -hex 32` 生成。公众号 AppID、AppSecret 和 Upwork 配置按业务需要填写；配置微信白名单时使用服务器出口 IP。不要把服务端邮箱凭据写到客户端。
+执行 `nano "$stage/.env"`。HTTPS 入口需要设置 `MCP_BEARER_TOKEN`，可用 `openssl rand -hex 32` 生成。公众号 AppID、AppSecret按业务需要填写；配置微信白名单时使用服务器出口 IP。不要把服务端邮箱凭据写到客户端。Upwork 仅在 Codex 客户端连接官方 MCP，升级时移除旧服务环境中的 Upwork 配置。
 
 以下示例中，`research` 只收信，`editor` 只发信。未配置或配置不完整的一侧不会启用，不影响另一侧。完全不使用邮件时可省略所有邮件配置。
 

@@ -7,12 +7,12 @@
 优先使用已交付的部署包。自行构建时从当前项目源码根目录执行，归档不含实际配置、依赖目录或运行状态：
 
 ```sh
-tar -czf ../salesintel-mail-update.tar.gz \
+tar -czf ../salesintel-0.4.0.tar.gz \
   package.json package-lock.json gateway.mjs http.mjs server.mjs \
-  adapters packages test test.mjs README.md docs examples skills \
+  adapters packages scripts test test.mjs README.md docs examples skills \
   .env.example install.sh run.sh salesintel.service salesintel-system.service \
   Caddyfile.example codex.example.toml
-gzip -t ../salesintel-mail-update.tar.gz
+gzip -t ../salesintel-0.4.0.tar.gz
 ```
 
 将归档上传到 Ubuntu 登录账号的家目录。按[部署手册第 1 节](deployment.md#1-上传并暂存安装)解包到暂存目录，先跑完安装和测试，不停现网。后续在同一个 shell 执行以保留 `stage` 等变量。

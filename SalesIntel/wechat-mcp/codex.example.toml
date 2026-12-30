@@ -2,3 +2,7 @@
 url = "https://mcp.example.com/mcp"
 bearer_token_env_var = "SALESINTEL_MCP_TOKEN"
 tool_timeout_sec = 75
+
+# Separate client connection: authorize with codex mcp login upwork.
+[mcp_servers.upwork]
+url = "https://mcp.upwork.com/mcp"

@@ -1,4 +1,4 @@
-# SalesIntel 0.3.1｜系统架构图
+# SalesIntel 0.4.0｜系统架构图
 
 [部署入口](../README.md) · [运营手册](operations.md) · [邮件规格](superpowers/specs/2026-12-29-email-design.md) · [邮件实施计划](superpowers/plans/2026-12-29-email-integration.md)
 
@@ -31,7 +31,7 @@ flowchart TB
   agent --> proxy
   agent -.-> stdio
   collect --> freelancer["Freelancer 公开项目"]
-  collect --> upwork["Upwork GraphQL · 可选 OAuth"]
+  agent --> upwork["Upwork 官方 MCP · 客户端 OAuth"]
   mail -->|只读采集、回复与退信| inbox["业务邮箱 · IMAP 或 POP3"]
   mail -->|逐人投递| smtp["SMTP 服务"]
   wx --> api["微信公众平台 API"]
@@ -77,7 +77,7 @@ sequenceDiagram
 |---|---|---|
 | 编排与生成 | [编辑技能](../skills/salesintel-editor/SKILL.md) | 模型在客户端；服务不唤醒 Agent，不自动审批 |
 | 接入 | [HTTP](../http.mjs)、[stdio](../server.mjs)、[网关](../gateway.mjs) | 两种入口共用工具；HTTP 令牌是全权限单用户凭据 |
-| 采集 | [collect](../packages/collect/index.mjs) | 支持 Freelancer 和可选 Upwork；不保存跨轮项目历史 |
+| 采集 | [collect](../packages/collect/index.mjs) | 支持 Freelancer 和试验性 Lancers；Upwork 由 Agent 直连官方 MCP；不保存跨轮项目历史 |
 | 排版 | [render](../packages/render/index.mjs) | 预览、风险提示、多平台导出；不代表平台审核通过 |
 | 微信写入 | [publish](../packages/publish/index.mjs)、[微信适配器](../adapters/platforms/wechat.mjs) | 图片和草稿留在微信，不提供群发工具 |
 | 复盘 | [analytics](../packages/analytics/index.mjs)、[策略](../packages/analytics/strategy.mjs) | 服务端明文快照，按请求重算；不是模型训练 |

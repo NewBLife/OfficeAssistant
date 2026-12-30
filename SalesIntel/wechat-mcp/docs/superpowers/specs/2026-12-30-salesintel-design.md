@@ -13,7 +13,7 @@
 | P1 扩源 | 先 Lancers，再国内公开源和授权邮件；补齐跨渠道别名 | 每路具备原页、状态和截止证据；仅摘要不能入选；黑名单零请求、零入库 |
 | P2 调优 | 依据渠道核实率、重复率、异常率、入选率及第 7 天新增关注优化词表 | 保留 Odoo 基础覆盖；无可比样本不推断偏好 |
 
-现状依据：旧版混合调用会因 Upwork 缺令牌提前退出；Freelancer 查询 Odoo implementation 曾仅返回 agent、n8n。两种官网导出仍写死栏目 2。历史文章 3～5 的英日品牌栏已在线修复，作为回归基准，不重新发布。Upwork 获授权令牌及搜索权限是该路上线条件，不是其他来源的前置条件。
+现状依据：Freelancer 查询 Odoo implementation 曾仅返回 agent、n8n。两种官网导出仍写死栏目 2。历史文章 3～5 的英日品牌栏已在线修复，作为回归基准，不重新发布。Codex 连接 Upwork 官方 MCP 并获搜索权限是该路上线条件，不是其他来源的前置条件。
 
 ## 二、职责和数据流
 
@@ -66,9 +66,9 @@ flowchart LR
 
 **接口演进。** 保留 collect_search 的 queries、sources、limit、exclude_ids、projects、failed 和旧调用行为；新增可选 topic、strict_topic、published_since（含时区）、cursor。未启用新模式保留旧标签；新模式输出主类和证据。严格模式按原文筛选后才排序、平台内去重和截断；按来源及主题独立请求，不在汇总阶段取全局前五。
 
-每路 source_status 返回状态、成功/失败词数、原始数、合格数、下一游标和覆盖是否完整。区分 not_configured、auth_failed、timeout、rate_limited、error、partial、empty、success；失败不能记为空。默认缺令牌也显式报告，不发未授权请求。凭据只在服务端配置，日志只记脱敏状态码。游标绑定来源、词组和时间窗口；满页即使过滤后不足 20 条也继续，无可靠续页能力则标不完整。
+每路 source_status 返回状态、成功/失败词数、原始数、合格数、下一游标和覆盖是否完整。区分 not_configured、auth_failed、timeout、rate_limited、error、partial、empty、success；失败不能记为空。Upwork 由 Codex 直连官方 MCP，不通过 collect_search，授权仅保存在客户端，日志只记脱敏状态码。游标绑定来源、词组和时间窗口；满页即使过滤后不足 20 条也继续，无可靠续页能力则标不完整。
 
-过渡期先探测已部署工具参数；旧接口逐来源调用，仅传 Freelancer 数值及 upwork:完整数字字符串，最多 500 个排除项，完整历史在本地复查。不传未上线参数或来源。
+过渡期先探测已部署工具参数；旧接口逐来源调用，仅传 Freelancer 数值或 lancers:数字字符串，最多 500 个排除项，完整历史在本地复查。不传未上线参数或来源。
 
 ## 四、增量、证据及去重（§4）
 
@@ -92,9 +92,9 @@ flowchart LR
 
 | 语言 | 海外 AI 品牌栏回归样例 |
 |---|---|
-| en_US | BambooFlow Tech · International AI Projects |
-| zh_CN | 竹流科技 BambooFlow Tech · 海外 AI 案件信息分享 |
-| ja_JP | BambooFlow Tech · 海外AI案件情報 |
+| en_US | BambooFlow Tech · International ERP/AI Projects |
+| zh_CN | 竹流科技 BambooFlow Tech · 海外 ERP/AI 案件信息分享 |
+| ja_JP | BambooFlow Tech · 海外 ERP/AI 案件情報 |
 
 检查标题、品牌栏、点评、关于、表格、图注、alt 和图内文字。按实际渲染文本检查空翻译回退；英文排查中文残留，日文检查中文固定短语并人工复核，不把所有汉字判错。三语逐段核对预算、引用、层级、评级和链接，不按摘要替代全文。
 
@@ -108,7 +108,7 @@ flowchart LR
 
 | 故障或样本 | 必须观察到的结果 |
 |---|---|
-| Upwork 缺令牌、401、429、超时；Freelancer 正常 | 分别报告，正常案件保留，故障路水位不变 |
+| Upwork 官方 MCP 未登录、401、429、超时；Freelancer 正常 | 分别报告，正常案件保留，故障路水位不变 |
 | 高频 AI、两条 Odoo、仅 n8n、Odoo + LLM | 两条 Odoo 均入池，n8n 不误判 AI，交叉案只计一次 |
 | 国内招标与中标公告、禁用域名及其跳转 | 仅有效买方需求入选；不访问禁用目标 |
 | Lancers 仅摘要、截止、时间不明 | 分别待核、淘汰、不得算新增或回溯 |
