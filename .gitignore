@@ -11,3 +11,4 @@ dist/
 # SalesIntel page snapshots and release archives
 /SalesIntel/*.html
 /SalesIntel/*.tar.gz
+/SalesIntel/*.tar.gz.sha256
