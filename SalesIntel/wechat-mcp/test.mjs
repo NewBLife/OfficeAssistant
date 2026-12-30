@@ -88,7 +88,8 @@ test('HTTP authentication, handshake and platform exports', async t=>{
   const exported=await client.callTool({name:'article_export',arguments:{
     platform:'odoo',title:'官网示例',markdown:markdown+'\n\n<script>alert(1)</script>'}});
   const site=JSON.parse(exported.content[0].text);
-  assert.match(site.body,/href="https:\/\/example.org/);
+  assert.match(site.body,/href="https:\/\/example.org"[^>]*>来源<\/a>/);
+  assert.doesNotMatch(site.body,/参考资料/);
   assert.doesNotMatch(site.body,/<script/i);
   assert.equal(site.create.model_name,'blog.post');
   assert.deepEqual(Object.fromEntries(site.create.values[0].field_values.map(x=>[x.field,x.value])),
@@ -181,16 +182,22 @@ test('WeChat loose lists use explicit consecutive numbers without empty markers'
   assert.ok(preview({markdown:'![测试图](https://mmbiz.qpic.cn/a)',title:'调课'}).errors.length);
 });
 
-test('Odoo and WeChat share article layout with clickable website references',()=>{
+test('Odoo keeps inline links in every language while WeChat keeps numbered references',()=>{
   const markdown='## 案件\n\n> **预算**\n\n- [来源](https://example.org/a)\n- [同源](https://example.org/a)\n\n|项目|金额|\n|---|---|\n|ERP|100|\n\n---';
   for (const theme of ['bamboo','journal','tech']) {
     const web=preview({markdown,theme,platform:'odoo'}).content;
-    assert.equal(web.replace(/<a [^>]+>|<\/a>/g,''),preview({markdown,theme}).content);
-    assert.equal(web.match(/href=/g).length,1);
-    assert.match(web,/来源\[1\].*同源\[1\]/);
+    const wechat=preview({markdown,theme}).content;
+    assert.equal(web.match(/href="https:\/\/example.org\/a"/g).length,2);
+    assert.match(web,/<a [^>]+>来源<\/a>.*<a [^>]+>同源<\/a>/);
+    assert.match(web,/<table style=/);
+    assert.match(wechat,/来源\[1\].*同源\[1\].*参考资料/s);
+    assert.doesNotMatch(wechat,/href=/);
   }
-  for (const [lang,label] of [['en_US','References'],['ja_JP','参考文献']])
-    assert.ok(preview({markdown,platform:'odoo',lang}).content.includes(label));
+  for (const lang of ['zh_CN','en_US','ja_JP']) {
+    const web=preview({markdown,platform:'odoo',lang}).content;
+    assert.match(web,/href="https:\/\/example.org\/a"/);
+    assert.doesNotMatch(web,/参考资料|References|参考文献|\[1\]/);
+  }
 });
 
 const project=(id,title)=>({id,title,status:'active',seo_url:'erp/'+id,time_submitted:1700000000});

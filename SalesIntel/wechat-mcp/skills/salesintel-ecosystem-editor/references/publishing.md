@@ -23,7 +23,7 @@
 | en_US | BambooFlow Tech · Odoo ERP Ecosystem Brief | BambooFlow Tech Analysis |
 | ja_JP | BambooFlow Tech · Odoo ERP エコシステムレポート | BambooFlow Tech の見解 |
 
-中文与微信审定主稿一致，移除微信专属互动语；英日完整翻译，逐段核对事实、日期、币种、版本、评级、表格、链接和图片 alt。英日关于段只用 BambooFlow Tech。检查空翻译回退，不能把正常日文汉字当中文。
+中文与微信审定主稿一致，移除微信专属互动语；英日完整翻译，正文的来源链接直接可点击，不另列文末参考资料；逐段核对事实、日期、币种、版本、评级、表格、链接和图片 alt。英日关于段只用 BambooFlow Tech。检查空翻译回退，不能把正常日文汉字当中文。
 
 1. 获授权后创建唯一英文底稿，is_published=false，回查 ID、语言和 blog_id。设置匿名可访问的自有封面，仅合并 cover_properties 的 background-image；不能用微信防盗链，正文不重复首图。
 2. 英文结构确定后，用 ai_tool_get_field_translations 分别读取 name、content，再用 ai_tool_update_field_translations 在同 ID 写中日差异。HTML 逐词条保留 source，不以整篇覆盖；每次回读核实。

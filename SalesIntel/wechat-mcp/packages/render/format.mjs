@@ -32,7 +32,7 @@ export function render(markdown, platform='wechat', theme='bamboo', lang='zh_CN'
   const refs = [];
   const tokens = parser.parse(markdown, {});
   const sharedLayout = platform === 'wechat' || platform === 'odoo';
-  const footnotes = sharedLayout || platform === 'toutiao';
+  const footnotes = platform === 'wechat' || platform === 'toutiao';
   for (const block of tokens) {
     let ref = 0;
     for (const token of block.children || []) {
@@ -68,8 +68,7 @@ export function render(markdown, platform='wechat', theme='bamboo', lang='zh_CN'
     const heading = lang === 'en_US' ? 'References' : lang === 'ja_JP' ? '参考文献' : '参考资料';
     html += '<hr><h3>'+heading+'</h3>'+refs.map((url,i)=>{
       const escaped = parser.utils.escapeHtml(url);
-      const link = platform === 'odoo' ? '<a href="'+escaped+'">'+escaped+'</a>' : escaped;
-      return '<p>['+(i+1)+'] '+link+'</p>';
+      return '<p>['+(i+1)+'] '+escaped+'</p>';
     }).join('');
   }
   const css = styles(themes[theme]);

@@ -1,4 +1,4 @@
-# SalesIntel MCP 0.5.0 · 个人订阅号 MVP
+# SalesIntel MCP 0.5.1 · 个人订阅号 MVP
 
 独立实现，使用 Node.js 22.13+、npm、官方 MCP SDK、Zod、Markdown-it 和 sanitize-html。不依赖文颜或其他公众号 MCP。专用于个人订阅号的排版、草稿、反馈，不会群发。推荐 HTTPS + Bearer 认证；也可按需用 SSH 启动 stdio。服务器需有稳定公网出口且能访问 api.weixin.qq.com；固定入站 IP 不等于固定出口。
 
@@ -20,7 +20,7 @@
 
 ## Markdown 多平台
 article_export 参数示例：{"title":"海外项目","markdown":"## 需求分析\n\n[来源](https://example.org)","platform":"wechat","theme":"journal"}。
-主题 bamboo（竹青）、journal（暖色衬线）、tech（科技蓝）也用于 article_preview 和 draft_create。支持表格、列表、代码块、引用、强调、图片和标题。官网正文与公众号共用列表、样式和编号引用排版。微信、官网和头条链接转文末编号，官网文末链接可点击，知乎保留链接，CSDN 输出原始 Markdown 而非净化 HTML。返回 body 及风险提示；仅微信支持实际上传草稿。其他平台仅提供适配稿，粘贴后需在对应编辑器预览。无外部 CSS 和脚本。
+主题 bamboo（竹青）、journal（暖色衬线）、tech（科技蓝）也用于 article_preview 和 draft_create。支持表格、列表、代码块、引用、强调、图片和标题。官网正文与公众号共用列表和样式。微信和头条链接转文末编号，官网和知乎保留正文可点击链接，CSDN 输出原始 Markdown 而非净化 HTML。返回 body 及风险提示；仅微信支持实际上传草稿。其他平台仅提供适配稿，粘贴后需在对应编辑器预览。无外部 CSS 和脚本。
 
 ## 可选 SSH 客户端示例（JSON）
 替换主机别名和绝对路径。事先核对主机指纹，配置密钥登录。不要启用伪终端，远程 shell 不要向 stdout 打印欢迎语。
