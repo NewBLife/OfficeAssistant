@@ -7,7 +7,7 @@
 ## 1. 首次验收
 
 1. 按安装说明在 Ubuntu 安装 Node.js 22.13+、npm、curl，运行 `sh install.sh`。确认测试通过；这不代表微信权限已开通。
-2. 配好服务器密钥、固定出口白名单和 HTTPS 反代。本地 Codex 只注入 SALESINTEL_MCP_TOKEN，连接后确认能列出 12 个工具。
+2. 配好服务器密钥、固定出口白名单和 HTTPS 反代。本地 Codex 只注入 SALESINTEL_MCP_TOKEN，连接后确认能列出 16 个基础工具。
 3. **不写入试跑：** 让 Codex 读取[示例稿](../examples/40885615.md)，使用原题和 bamboo 主题调用 article_preview。检查标题、引用和移动端可读性。不要将示例反馈写入正式环境。
 4. 调用 draft_list，参数为 `{"offset":0,"limit":10}`。成功仅验证草稿列表可读；其他权限分别验证。无权限也可先走手工流程。
 
@@ -107,7 +107,7 @@ sudo journalctl -u salesintel.service -n 50 --no-pager
 3. translation_show_source=false 的标题行用 {lang,value}；为 true 的正文行用 {lang,source,value}，source 逐字复制英语词条，保留内联标签、链接及图片。禁止整篇 HTML 替换词条。
 4. 每次写后用读取工具复查各语言和英文源，核对标题、正文、链接和图片。多次调用不保证原子性，失败或超时先回读并报告已完成和待处理项，只补缺失差异。工具不可用时保留待同步稿。翻译不改变发布状态，新稿默认未发布，仅在明确要求发布且验证通过后另行发布并回读 is_published。
 
-## 微信图片核验（0.4.0）
+## 微信图片核验（0.5.0）
 公众号品牌统一署名「竹流科技 BambooFlow Tech」（中文名：竹流科技，英文名：BambooFlow Tech）。栏目署名、文末品牌介绍及封面文字署名均使用该名称，正文、文末及封面的官网地址统一使用 https://www.bambooflow.tech/zh_CN。
 
 案件封面须使用竹流科技官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「{地域} {主题} 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
@@ -120,3 +120,7 @@ sudo journalctl -u salesintel.service -n 50 --no-pager
 2. 先用 `mail_preview` 核对正文、主题、账号与收件人；实际发送用 `mail_send`，并传稳定的 `article_id`、`batch_id`。同稿同名单的续跑用相同批次 ID；如果工具返回已接受或结果不明，不另建批次来补发。结果不明先查邮件服务端投递日志。
 3. 用同一账号的 `mail_feedback` 查回复和退信；用 `mail_collect` 查普通来信。没有可靠原件标识的退信单独判断。POP3 按可见邮件的近期序号取候选并用邮件头时间过滤，不视为完整归档搜索。
 4. 将 `state/mail.sqlite` 与其他状态一同备份。备份前停掉 HTTP 服务及任何 SSH MCP 实例，避免复制过程中写入。升级时迁移原台账；丢失台账会使历史批次无法可靠判重或归因。
+
+## 隔日生态简报（独立流程）
+
+从[生态资讯技能](../skills/salesintel-ecosystem-editor/SKILL.md)开始。隔日 08:00 的生态简报不套用上文的案件选题和栏目 6；必须使用 ecosystem、栏目 3。首次验收只读试查并离线导出，确认无错误且创建参数为未发布；不要实际创建测试稿。服务端与运行任务的客户端都需更新，部署包不会自动创建任务。

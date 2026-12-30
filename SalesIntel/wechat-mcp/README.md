@@ -1,4 +1,4 @@
-# SalesIntel MCP 0.4.0 · 个人订阅号 MVP
+# SalesIntel MCP 0.5.0 · 个人订阅号 MVP
 
 独立实现，使用 Node.js 22.13+、npm、官方 MCP SDK、Zod、Markdown-it 和 sanitize-html。不依赖文颜或其他公众号 MCP。专用于个人订阅号的排版、草稿、反馈，不会群发。推荐 HTTPS + Bearer 认证；也可按需用 SSH 启动 stdio。服务器需有稳定公网出口且能访问 api.weixin.qq.com；固定入站 IP 不等于固定出口。
 
@@ -61,7 +61,7 @@ codex mcp login upwork  # 仅在尚未登录时执行
 
 ## BambooFlow 官网同步
 在运行 Codex 的客户端同时连接 SalesIntel 与 odoo_bambooflow，使用更新后的[编辑技能](skills/salesintel-editor/SKILL.md)。示例：“将已审核的这篇稿同步到微信草稿箱和 BambooFlow 官网 Odoo和AI案件信息 草稿，分别回读确认，不公开发布。”
-article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，不直接写库。目标为当前实例 Odoo和AI案件信息（ID 6），由 Agent 查重、调用 Odoo MCP 和回读；不是后台持续同步。无需将 Odoo 密钥复制到微信服务器。
+article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，不直接写库。默认栏目为 Odoo和AI案件信息（ID 6），生态简报使用 ID 3，由 Agent 查重、调用 Odoo MCP 和回读；不是后台持续同步。无需将 Odoo 密钥复制到微信服务器。
 
 官网默认使用 odoo_multilingual：Agent 提供 en_US、zh_CN、ja_JP 三组 {title, markdown}，仅创建一份英文底稿，中日译文按运营手册另行导入。article_export(odoo) 仅用于单语导出。
 
@@ -73,7 +73,7 @@ article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，
 3. translation_show_source=false 的标题行用 {lang,value}；为 true 的正文行用 {lang,source,value}，source 逐字复制英语词条，保留内联标签、链接及图片。禁止整篇 HTML 替换词条。
 4. 每次写后用读取工具复查各语言和英文源，核对标题、正文、链接和图片。多次调用不保证原子性，失败或超时先回读并报告已完成和待处理项，只补缺失差异。工具不可用时保留待同步稿。翻译不改变发布状态，新稿默认未发布，仅在明确要求发布且验证通过后另行发布并回读 is_published。
 
-## 微信图片核验（0.4.0）
+## 微信图片核验（0.5.0）
 公众号品牌统一署名「竹流科技 BambooFlow Tech」（中文名：竹流科技，英文名：BambooFlow Tech）。栏目署名、文末品牌介绍及封面文字署名均使用该名称，正文、文末及封面的官网地址统一使用 https://www.bambooflow.tech/zh_CN。
 
 案件封面须使用竹流科技官网或品牌方提供的官方 Logo，不用纯文字或仿制图替代。图中清晰标注「{地域} {主题} 案件信息分享」和「收集日期：YYYY-MM-DD」，按本篇案件实际采集记录填写；跨日采集时列出起止日期，不以发稿日或制图日代替。上传前核对 Logo、文字和日期在微信裁剪预览中完整可读。缺少官方 Logo 或采集日期时，标明缺项，不上传未完成的封面。
@@ -97,3 +97,16 @@ article_export 的 platform=odoo 返回净化 HTML 和 blog.post 创建参数，
 本地运行器使用 [Ledger](packages/collect/ledger.mjs)（Node 22.13+ 的 node:sqlite），独立于只读 MCP，不自动写入生产。以持久路径实例化；window(route) 取得窗口，route 包含 source、region、group、channel。save(route,until,pages,records) 传同一窗口完整分页响应与逐项审核记录，返回 complete；未核验完整不推进水位。select(北京时间日期,内部案件ID数组) 占用唯一选稿日，output(日期,渠道,回读编号字符串) 分别登记 wechat 与 odoo。用毕关闭 db。仅登记已回读的结果，不把超时当作成功。
 
 Lancers 为显式试验来源，使用 {"sources":["lancers"],"queries":["Odoo"],"topic":"odoo","strict_topic":true,"limit":20}。编号为 lancers:数字。仅处理公开结构化详情；202、未知布局或详情失败均不能作为无项目证据。当前不加入默认来源。
+
+## Odoo ERP 生态简报（0.5.0）
+
+使用[专用编辑技能](skills/salesintel-ecosystem-editor/SKILL.md)，与每日案件、邮件均独立。默认不创建调度或对外发布。单语 article_export（platform=odoo）和 odoo_multilingual 传 content_type=ecosystem、blog_id=3；原有调用默认 overseas_cases、栏目 6。类型与栏目冲突时不生成 create。
+
+| MCP 工具 | 用途 |
+|---|---|
+| ecosystem_search | 官网博客、Apps 首屏链接发现；固定 GitHub 仓库分路检索，每页 20 条，默认分支提交仅作开发线索，不代表正式发布 |
+| ecosystem_verify | 允许的公开 HTTPS 原页标题及发布日期元数据，不执行脚本、不跟跳转 |
+| ecosystem_history | 分页查事件版本、已选期次、双端回执和断点 |
+| ecosystem_record | 写入已复核页、网页事件、期次或回执；不向微信或官网写入 |
+
+[调用参数、断点和来源边界](skills/salesintel-ecosystem-editor/references/collection.md)。各路首跑七天，后续从成功水位减 12 小时续采。GitHub 使用公开接口，有匿名配额限制。网页来源需先检索发现链接再逐条核验，不能据此声称全网覆盖。独立数据库 state/ecosystem.sqlite，升级时保留整个 state 目录；客户端稿件及图片另行保存。

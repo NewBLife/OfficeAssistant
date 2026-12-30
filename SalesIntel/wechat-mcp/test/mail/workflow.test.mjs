@@ -70,7 +70,7 @@ test('MCP separates accounts, previews without images, and attributes mail by ou
     assert.ok(!response.isError,response.content[0].text);
     return JSON.parse(response.content[0].text);
   };
-  assert.equal((await client.listTools()).tools.length,17);
+  assert.equal((await client.listTools()).tools.length,21);
   assert.ok((await call('mail_collect',{})).isError);
   const invalid = await call('mail_send',{...batch,account_id:'broken'});
   assert.match(invalid.content[0].text,/MAIL_BROKEN_SMTP_PASSWORD/);

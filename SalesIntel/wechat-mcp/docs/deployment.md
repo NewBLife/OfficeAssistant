@@ -11,7 +11,7 @@ node --version
 npm --version
 umask 077
 stage=$(mktemp -d "$HOME/salesintel-stage.XXXXXX")
-tar -xzf "$HOME/salesintel-0.4.0.tar.gz" -C "$stage"
+tar -xzf "$HOME/salesintel-0.5.0.tar.gz" -C "$stage"
 (cd "$stage" && sh install.sh)
 ```
 

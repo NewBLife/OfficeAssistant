@@ -1,4 +1,4 @@
-# SalesIntel 0.4.0｜系统架构图
+# SalesIntel 0.5.0｜系统架构图
 
 [部署入口](../README.md) · [运营手册](operations.md) · [邮件规格](superpowers/specs/2026-12-29-email-design.md) · [邮件实施计划](superpowers/plans/2026-12-29-email-integration.md)
 
@@ -118,3 +118,7 @@ flowchart LR
 2. 按审定稿比对，写前复查原文及旧译文，发生并发变化时重新核对。调用 ai_tool_update_field_translations，传同一模型、ID、字段名、source_lang=en_US 及 translations 数组。一次仅处理一个字段，可合并两种语言，只发有变化的非空行；无差异跳过。
 3. translation_show_source=false 的标题行用 {lang,value}；为 true 的正文行用 {lang,source,value}，source 逐字复制英语词条，保留内联标签、链接及图片。禁止整篇 HTML 替换词条。
 4. 每次写后用读取工具复查各语言和英文源，核对标题、正文、链接和图片。多次调用不保证原子性，失败或超时先回读并报告已完成和待处理项，只补缺失差异。工具不可用时保留待同步稿。翻译不改变发布状态，新稿默认未发布，仅在明确要求发布且验证通过后另行发布并回读 is_published。
+
+### 生态资讯（独立于案件与邮件）
+
+Agent → ecosystem_search（GitHub 固定来源） / ecosystem_verify（白名单网页元数据） → 编辑复核 → ecosystem_record（显式写入） → state/ecosystem.sqlite。ecosystem_history 读取历史、期次和回执。单语/三语导出根据内容类型选择栏目 3 或 6，不发布。发布仍由已授权的微信及 Odoo 工具分别完成。

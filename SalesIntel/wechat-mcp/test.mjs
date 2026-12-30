@@ -9,10 +9,16 @@ test('stdio tools, preview and offline failure',async ()=>{
   const client=new Client({name:'smoke',version:'1'});
   try {
     await client.connect(new StdioClientTransport({command:process.execPath,args:['server.mjs'],env:{WECHAT_APP_ID:'',WECHAT_APP_SECRET:''}}));
-    assert.equal((await client.listTools()).tools.length,12);
+    assert.equal((await client.listTools()).tools.length,16);
     const versions={en_US:{title:'Inventory',markdown:'Stock'},zh_CN:{title:'库存',markdown:'盘点'},ja_JP:{title:'在庫',markdown:'棚卸し'}};
     const bundle=JSON.parse((await client.callTool({name:'odoo_multilingual',arguments:versions})).content[0].text);
     assert.equal(bundle.create.values.length,1);
+    const ecosystem=JSON.parse((await client.callTool({name:'odoo_multilingual',
+      arguments:{...versions,content_type:'ecosystem',blog_id:3}})).content[0].text);
+    assert.equal(ecosystem.create.values[0].field_values.find(f=>f.field==='blog_id').value,3);
+    const conflict=JSON.parse((await client.callTool({name:'article_export',
+      arguments:{...versions.zh_CN,platform:'odoo',content_type:'ecosystem',blog_id:6}})).content[0].text);
+    assert.equal(conflict.create,null);
     assert.match(bundle.versions.ja_JP.content,/棚卸し/);
     assert.match(bundle.versions.zh_CN.content,/盘点/);
     assert.ok((await client.callTool({name:'odoo_multilingual',arguments:{en_US:versions.en_US}})).isError);
@@ -65,7 +71,7 @@ test('HTTP authentication, handshake and platform exports', async t=>{
   const client=new Client({name:'demo',version:'1'});
   await client.connect(new StreamableHTTPClientTransport(url,{requestInit:{headers}}));
   t.after(()=>client.close());
-  assert.equal((await client.listTools()).tools.length,12);
+  assert.equal((await client.listTools()).tools.length,16);
   const markdown='## 示例\n\n[来源](https://example.org)\n\n|甲|乙|\n|---|---|\n|1|2|';
   for (const platform of ['wechat','toutiao','zhihu','csdn']) {
     const response=await client.callTool({name:'article_export',arguments:{platform,markdown,title:'示例',theme:'tech'}});

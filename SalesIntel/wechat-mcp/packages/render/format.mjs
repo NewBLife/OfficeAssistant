@@ -73,12 +73,24 @@ export function render(markdown, platform='wechat', theme='bamboo', lang='zh_CN'
     }).join('');
   }
   const css = styles(themes[theme]);
-  const content = sanitize(html, {
+  let content = sanitize(html, {
     allowedTags:tags, allowedAttributes:{img:['src','alt'],a:['href'],ol:['start']},
     allowedSchemes:['https','http'], allowProtocolRelative:false,
     exclusiveFilter:frame=>frame.tag==='img' && !frame.attribs.src
   }).replace(/<([a-z0-9]+)(?=[ >])/g, (tag,name) =>
     css[name] ? tag + ' style="' + css[name] + '"' : tag);
+  // Generated chart rows only. Never accept arbitrary styles from Markdown.
+  if(sharedLayout) content=content.replace(/<blockquote [^>]+>.*?<\/blockquote>/gs,block=>{
+    const total=Number(block.match(/ · (\d+)<\/strong>/)?.[1]);
+    if(!Number.isSafeInteger(total) || total<2) return block;
+    return block.replace(/　[▰▱]{10}　(?=<strong [^>]+>(\d+)<\/strong>)/g,(row,value)=>{
+      if(Number(value)>total) return row;
+      const percent=Math.round(10000*Number(value)/total)/100;
+      const track='display:inline-block;vertical-align:middle;width:38%;height:9px;border-radius:5px;background:#d6e6e1';
+      const bar='display:block;height:100%;border-radius:5px;background:'+themes[theme].accent;
+      return '　<span style="'+track+'"><span style="'+bar+';width:'+percent+'%"></span></span>　';
+    });
+  });
   if (!content.trim()) errors.push('正文为空');
   if (platform==='wechat' && (content.length>20000 || Buffer.byteLength(content)>1048576))
     errors.push('正文超出微信工具长度上限，请拆分');
